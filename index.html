@@ -153,7 +153,7 @@ svg.stage{display:block;width:100%;height:auto;touch-action:none;user-select:non
 <div class="app">
 <header class="top">
   <div class="venue">livehouse STARBOX · 大阪・日本橋</div>
-  <h1>セット図・セットリスト <span style="font-size:.5em;font-weight:700">ver.1.81</span></h1>
+  <h1>セット図・セットリスト <span style="font-size:.5em;font-weight:700">ver.1.82</span></h1>
   <p class="sub">出演バンド用。入力してスマホで画像にし、提出できます。</p>
 </header>
 <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -884,7 +884,7 @@ function dedFit(z,mx,my,wx,wy){var r=$('#dedSvg').getBoundingClientRect(),fx=(mx
   sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
   sv.addEventListener('wheel',function(e){e.preventDefault();var pd0=sv.getBoundingClientRect(),z=dv.z,nz=Math.max(1,Math.min(5,z*Math.exp(-e.deltaY*.002)));var wx=dv.cx-130/z+(e.clientX-pd0.left)/pd0.width*(260/z),wy=dv.cy-110/z+(e.clientY-pd0.top)/pd0.height*(220/z);dedFit(nz,e.clientX,e.clientY,wx,wy)},{passive:false})})();
 function openOv(html){$('#ovBox').innerHTML=html+'<div class="btns"><button class="btn primary" type="button" data-act="closeOv">閉じる</button></div>';$('#ov').hidden=false}
-function sheetCanvas(){return html2canvas($('#sheet'),{scale:2,backgroundColor:'#ffffff',onclone:function(d){var e=d.getElementById('sheet');if(e){e.style.transform='none';var bx=e.parentNode;bx.style.width='auto';bx.style.height='auto';var w=bx.parentNode;if(w)w.style.overflow='visible'}}})}
+function sheetCanvas(){var e=$('#sheet'),bx=$('#sheetBox'),ot=e.style.transform,ow=bx.style.width,oh=bx.style.height;e.style.transform='none';bx.style.width='794px';bx.style.height='auto';var w=e.offsetWidth,h=e.offsetHeight;function rs(){e.style.transform=ot;bx.style.width=ow;bx.style.height=oh}return html2canvas(e,{scale:2,backgroundColor:'#ffffff',width:w,height:h,windowWidth:Math.max(w,window.innerWidth),onclone:function(d){var c=d.getElementById('sheet');if(c){c.style.transform='none';var b=c.parentNode;b.style.width=w+'px';b.style.height='auto';b.style.overflow='visible';var p=b.parentNode;if(p)p.style.overflow='visible'}}}).then(function(c){rs();return c},function(x){rs();throw x})}
 function submitDrive(){
   if(!EV||!SUBMIT_URL)return;
   if(!S.band){openOv('<p>先に「基本」でバンド名・ソロ名を入力してください。</p>');return}

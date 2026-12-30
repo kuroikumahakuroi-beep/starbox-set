@@ -153,7 +153,7 @@ svg.stage{display:block;width:100%;height:auto;touch-action:none;user-select:non
 <div class="app">
 <header class="top">
   <div class="venue">livehouse STARBOX · 大阪・日本橋</div>
-  <h1>セット図・セットリスト <span style="font-size:.5em;font-weight:700">ver.1.82</span></h1>
+  <h1>セット図・セットリスト <span style="font-size:.5em;font-weight:700">ver.1.83</span></h1>
   <p class="sub">出演バンド用。入力してスマホで画像にし、提出できます。</p>
 </header>
 <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -382,8 +382,9 @@ svg.stage{display:block;width:100%;height:auto;touch-action:none;user-select:non
     <button class="btn primary" type="button" data-act="toImage" id="toImage">画像にする</button>
     <button class="btn primary" type="button" data-act="submitDrive" id="submitBtn" hidden>画像にして提出</button><button class="btn" type="button" data-act="toText">テキストをコピー</button>
   </div>
+  <div id="sentNote" hidden role="status" style="margin:8px 0;padding:10px 12px;border:2px solid;border-radius:8px;font-weight:700;line-height:1.6"></div>
   <p class="note">画像は表示後に長押し(PCは右クリック)で保存できます。入力内容はこのブラウザに自動保存されます。</p>
-  <p class="note" id="subNote" hidden><b>提出:</b> 「画像にして提出」を押すと画像ができます。画像を保存し、「提出ページを開く」から選んで送ると、STARBOXのフォルダに保存されます。</p>
+  <p class="note" id="subNote" hidden><b>提出:</b> 「画像にして提出」を押すと、STARBOXのフォルダに直接送られます。「提出が完了しました」と表示されれば終了です。画像を保存して別に送る必要はありません。</p>
   <div class="sheet-wrap"><div id="sheetBox"><div class="sheet" id="sheet"></div></div></div>
 </section>
 </div>
@@ -830,7 +831,7 @@ function renderSlPrev(){var w=$('#slpWrap');if(!w)return;setTimeout(stickTot,0);
   if(sc<1){sh.style.transform='scale('+sc+')';bx.style.width=(794*sc)+'px';bx.style.height=(sh.offsetHeight*sc)+'px'}else{sh.style.transform='';bx.style.width='';bx.style.height=''}}
 function fitSheet(){var w=$('.sheet-wrap'),sh=$('#sheet'),bx=$('#sheetBox');if(!w||!sh||!bx)return;var av=w.clientWidth-24;if(av<=0)return;var sc=Math.min(1,av/794);if(sc<1){sh.style.transform='scale('+sc+')';bx.style.width=(794*sc)+'px';bx.style.height=(sh.offsetHeight*sc)+'px'}else{sh.style.transform='';bx.style.width='';bx.style.height=''}}
 window.addEventListener('resize',function(){if(cur==='sheet')fitSheet();if(cur==='songs')renderSlPrev()});
-function renderSheet(){$('#sheet').innerHTML=sheetHTML();fitSheet();var sbn=$('#submitBtn');if(sbn)sbn.hidden=!(EV&&SUBMIT_URL);var st=S.sheetMode==='stage';var md=S.sheetMode==='stage'?'stage':S.sheetMode==='list'?'list':'full';document.querySelectorAll('#modeSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===md))});$('#sheet').classList.toggle('lst',md==='list');var mn=$('#modeNote');if(mn)mn.textContent=md==='stage'?'セット図、メンバー、使用機材・持ち込み機材だけを大きく表示します。曲の情報は含まれません。':md==='list'?'':'セットリストとセット図を含む、通常の提出用です。'}
+function renderSheet(){$('#sheet').innerHTML=sheetHTML();fitSheet();var sbn=$('#submitBtn');if(sbn)sbn.hidden=!(EV&&SUBMIT_URL);renderSent();var st=S.sheetMode==='stage';var md=S.sheetMode==='stage'?'stage':S.sheetMode==='list'?'list':'full';document.querySelectorAll('#modeSeg button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===md))});$('#sheet').classList.toggle('lst',md==='list');var mn=$('#modeNote');if(mn)mn.textContent=md==='stage'?'セット図、メンバー、使用機材・持ち込み機材だけを大きく表示します。曲の情報は含まれません。':md==='list'?'':'セットリストとセット図を含む、通常の提出用です。'}
 function textSummary(){
   var L=['【STARBOX 進行表】','バンド名: '+S.band,'出演順: '+S.order,(parseInt(S.allot,10)?'持ち時間: '+parseInt(S.allot,10)+'分 / 合計: '+fmtTot(totSecs()):'合計時間: '+fmtTot(totSecs())),'動画撮影: '+(S.video?'希望(1,000円)':'なし'),'幕のOPENタイミング: '+(!S.curtainUse?'幕なし':{se:'SEと同時',cue:'合図で',play:'演奏が始まったら',other:'その他'+(S.curtainOther?'('+S.curtainOther+')':'')}[S.curtain]||'-'),(S.noSmoke?'スモーク: 無し':''),''];
   S.songs.forEach(function(s,i){
@@ -885,22 +886,57 @@ function dedFit(z,mx,my,wx,wy){var r=$('#dedSvg').getBoundingClientRect(),fx=(mx
   sv.addEventListener('wheel',function(e){e.preventDefault();var pd0=sv.getBoundingClientRect(),z=dv.z,nz=Math.max(1,Math.min(5,z*Math.exp(-e.deltaY*.002)));var wx=dv.cx-130/z+(e.clientX-pd0.left)/pd0.width*(260/z),wy=dv.cy-110/z+(e.clientY-pd0.top)/pd0.height*(220/z);dedFit(nz,e.clientX,e.clientY,wx,wy)},{passive:false})})();
 function openOv(html){$('#ovBox').innerHTML=html+'<div class="btns"><button class="btn primary" type="button" data-act="closeOv">閉じる</button></div>';$('#ov').hidden=false}
 function sheetCanvas(){var e=$('#sheet'),bx=$('#sheetBox'),ot=e.style.transform,ow=bx.style.width,oh=bx.style.height;e.style.transform='none';bx.style.width='794px';bx.style.height='auto';var w=e.offsetWidth,h=e.offsetHeight;function rs(){e.style.transform=ot;bx.style.width=ow;bx.style.height=oh}return html2canvas(e,{scale:2,backgroundColor:'#ffffff',width:w,height:h,windowWidth:Math.max(w,window.innerWidth),onclone:function(d){var c=d.getElementById('sheet');if(c){c.style.transform='none';var b=c.parentNode;b.style.width=w+'px';b.style.height='auto';b.style.overflow='visible';var p=b.parentNode;if(p)p.style.overflow='visible'}}}).then(function(c){rs();return c},function(x){rs();throw x})}
-function submitDrive(){
-  if(!EV||!SUBMIT_URL)return;
+/* 提出の記録(二重提出の防止) */
+var SENTKEY='starbox-sent-v1',sending=false;
+function sentAll(){try{return JSON.parse(localStorage.getItem(SENTKEY))||{}}catch(e){return {}}}
+function sentList(){if(!EV)return [];return (sentAll()[EV.code]||[]).filter(function(r){return Date.now()-r.at<60*864e5})}
+function sentPut(code,rec){var o=sentAll(),a=(o[code]||[]).filter(function(r){return r.at!==rec.at});if(rec.state!=='ng')a.push(rec);o[code]=a.slice(-10);try{localStorage.setItem(SENTKEY,JSON.stringify(o))}catch(e){}}
+function sentClash(md){return sentList().filter(function(r){return md==='full'||r.mode==='full'||r.mode===md})}
+function sentTime(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}
+function sentName(md){return md==='stage'?'セット図':md==='list'?'セットリスト':'セット図+セットリスト'}
+function sentHash(t){var h=5381,i;for(i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return t.length+':'+h}
+function curMode(){return S.sheetMode==='stage'?'stage':S.sheetMode==='list'?'list':'full'}
+function renderSent(){
+  var n=$('#sentNote'),b=$('#submitBtn');if(!n||!b)return;
+  var last={};sentList().forEach(function(r){last[r.mode]=r});
+  var rows=['full','stage','list'].filter(function(m){return last[m]}).map(function(m){var r=last[m];return r.state==='ok'?'✅ 提出完了 '+sentTime(r.at)+'('+sentName(m)+')':'⚠️ '+sentTime(r.at)+' の送信は完了を確認できていません('+sentName(m)+')'});
+  n.hidden=!rows.length;n.innerHTML=rows.join('<br>');
+  var warn=Object.keys(last).some(function(m){return last[m].state!=='ok'});
+  n.style.borderColor=n.style.color=warn?'#b45309':'#15803d';
+  if(!b.disabled)b.textContent=sentClash(curMode()).some(function(r){return r.state==='ok'})?'修正して再提出':'画像にして提出';
+}
+function askResend(list,sig){
+  var r=list[list.length-1],same=r.sig===sig,ok=r.state==='ok';
+  var h=ok?'<p style="margin:0;font-size:1.15em"><b>✅ すでに提出が完了しています</b></p>':'<p style="margin:0;font-size:1.15em"><b>⚠️ 前回の送信は完了を確認できていません</b></p>';
+  h+='<p class="note" style="margin:0">'+esc(sentTime(r.at)+' / '+sentName(r.mode)+' / '+r.band)+'</p>';
+  if(!ok)h+='<p style="margin:0">すでに保存されている可能性があります。</p>';
+  else if(same)h+='<p style="margin:0">前回の提出から内容は変わっていません。もう一度送る必要はありません。</p>';
+  else h+='<p style="margin:0">前回から内容が変わっています。修正版として提出しますか?</p>';
+  var no=ok?'修正ではない(送らない)':'送らない(STARBOXに確認する)',yes=ok?'修正版として再提出する':'もう一度送る';
+  $('#ovBox').innerHTML=h+'<div class="btns"><button class="btn primary" type="button" data-act="closeOv">'+no+'</button><button class="btn" type="button" data-act="resend">'+yes+'</button></div>';$('#ov').hidden=false
+}
+function submitDrive(force){
+  if(!EV||!SUBMIT_URL||sending)return;
   if(!S.band){openOv('<p>先に「基本」でバンド名・ソロ名を入力してください。</p>');return}
   if(!window.html2canvas){openOv('<p>画像化の部品を読み込めませんでした。時間をおいて、もう一度お試しください。</p>');return}
-  renderSheet();var b=$('#submitBtn'),lab=b.textContent;b.disabled=true;b.textContent='画像を作成中…';
-  var done=function(){b.disabled=false;b.textContent=lab};
-  var md=S.sheetMode==='stage'?'stage':S.sheetMode==='list'?'list':'full';
+  renderSheet();var b=$('#submitBtn');
+  var md=curMode(),code=EV.code,sig=sentHash($('#sheet').innerHTML+'|'+S.band+'|'+(S.order||''));
+  var prev=sentClash(md);if(prev.length&&force!==true){askResend(prev,sig);return}
+  var rec={at:Date.now(),mode:md,band:S.band,sig:sig,state:'unknown'};
+  sending=true;b.disabled=true;b.textContent='画像を作成中…';
+  var done=function(){sending=false;b.disabled=false;renderSent()};
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){return sheetCanvas()}).then(function(c){
     var png=c.toDataURL('image/png'),body=new URLSearchParams();
     body.set('fmt','json');body.set('d',EV.code);body.set('band',S.band);body.set('order',S.order||'');body.set('mode',md);body.set('mime','image/png');body.set('png',png.split(',')[1]);
     b.textContent='送信中…';
+    sentPut(code,rec);
+    $('#ovBox').innerHTML='<p style="margin:0;font-size:1.15em"><b>送信中です…</b></p><p style="margin:0">「提出完了」が表示されるまで、画面を閉じずにお待ちください。</p>';$('#ov').hidden=false;
     var ctl=new AbortController(),tmo=setTimeout(function(){ctl.abort()},60000);
     fetch(SUBMIT_URL,{method:'POST',body:body,signal:ctl.signal}).then(function(r){var st=r.status;return r.text().then(function(t){try{return JSON.parse(t)}catch(e){var er=new Error('返事を読めませんでした(HTTP '+st+'): '+t.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,120));throw er}})}).then(function(x){clearTimeout(tmo);done();
-      if(x&&x.ok)openOv('<p><b>提出しました。</b></p><p class="note">'+esc(x.m+'月'+x.d+'日のフォルダに保存されました。')+'</p><p class="note">'+esc(x.name)+'</p>');
+      rec.state=x&&x.ok?'ok':'ng';sentPut(code,rec);renderSent();
+      if(x&&x.ok)openOv('<p style="font-size:1.15em"><b>✅ 提出が完了しました。</b></p><p>もう一度ボタンを押す必要はありません。</p><p class="note">'+esc(x.m+'月'+x.d+'日のフォルダに保存されました。')+'</p><p class="note">'+esc(x.name)+'</p>');
       else openOv('<p><b>提出できませんでした。</b></p><p class="note">'+esc((x&&x.error)||'保存できませんでした。')+'</p>')
-    }).catch(function(er){clearTimeout(tmo);done();openOv('<p><b>送信できませんでした。</b></p><p class="note" style="color:#b00020">'+esc(String((er&&er.message)||er))+'</p><p class="note">電波の良い場所で、もう一度お試しください。うまくいかない場合は、下の画像を長押しで保存し、STARBOXへお送りください。</p><img alt="提出用画像" src="'+png+'">')});
+    }).catch(function(er){clearTimeout(tmo);done();openOv('<p><b>⚠️ 送信の完了を確認できませんでした。</b></p><p class="note">保存されている場合もあります。</p><p class="note" style="color:#b00020">'+esc(String((er&&er.message)||er))+'</p><p class="note">電波の良い場所で、もう一度お試しください。うまくいかない場合は、下の画像を長押しで保存し、STARBOXへお送りください。</p><img alt="提出用画像" src="'+png+'">')});
   }).catch(function(){done();openOv('<p><b>画像を作れませんでした。</b></p><p class="note">もう一度お試しください。うまくいかない場合は、画面のスクリーンショットを保存してSTARBOXへお送りください。</p>')});
 }
 function toImage(){
@@ -990,11 +1026,12 @@ document.addEventListener('click',function(e){
   else if(a==='curtain'){var cv=b.dataset.v;if(S.curtain&&!curtOpen){curtOpen=true}else if(S.curtain===cv){S.curtain='';curtOpen=true}else{S.curtain=cv;curtOpen=false}renderCurtain();save()}
   else if(a==='toImage'){toImage()}
   else if(a==='submitDrive'){submitDrive()}
+  else if(a==='resend'){$('#ov').hidden=true;submitDrive(true)}
   else if(a==='evToday'||a==='evSet'||a==='evClear'){var cd=a==='evToday'?'today':a==='evClear'?'':('0'+$('#evM').value).slice(-2)+('0'+$('#evD').value).slice(-2);EV=cd?evMake(cd):null;try{if(cd)localStorage.setItem('starbox-ev',cd);else localStorage.removeItem('starbox-ev')}catch(e){}paintEv();renderSheet()}
   else if(a==='toText'){toText()}
   else if(a==='closeOv'){$('#ov').hidden=true}
 });
-$('#ov').addEventListener('click',function(e){if(e.target.id==='ov')$('#ov').hidden=true});
+$('#ov').addEventListener('click',function(e){if(e.target.id==='ov'&&!sending)$('#ov').hidden=true});
 function syncInputs(){
   document.querySelectorAll('[data-bind]').forEach(function(el){var v=getPath(el.dataset.bind);if(el.type==='checkbox')el.checked=!!v;else el.value=v||''});
 }
